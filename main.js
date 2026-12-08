@@ -19,8 +19,8 @@ L: {
     else {
       let videos = fullscreenElement.getElementsByTagName("video");
       (shadowRoot = fullscreenElement.shadowRoot) &&
-      (shadowRoot = shadowRoot.querySelectorAll("video")).length &&
-      (videos = [...videos, ...shadowRoot]);
+      (shadowRoot = shadowRoot.querySelector("video")) &&
+      (videos = [...videos, shadowRoot]);
       let maxSize = 0;
       let size = 0;
       let i = videos.length;
@@ -54,7 +54,6 @@ L: {
   let brightness = 100;
   let contrast = 100;
   let saturate = 100;
-  let showFilter = 0;
   let cue;
   let removeCueTimer;
   let delayHoldTimer;

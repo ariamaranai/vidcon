@@ -3,8 +3,7 @@ L: {
     break L;
   let d = document;
   let style = d.createElement("style");
-  style.textContent = `::-webkit-scrollbar,video:not([controls]):fullscreen::-webkit-media-controls{display:none!important}video{--x:0;--y:0;--z:100;--h:center;--v:center;--b:100;--c:100;--s:100;width:100%;translate:calc(var(--x) * 1px) calc(var(--y) * 1px)!important;scale:calc(var(--z) * .01)!important;transform-origin:var(--h) var(--v)!important;filter:brightness(calc(var(--b) * .01)) contrast(calc(var(--c) * .01)) saturate(calc(var(--s) * .01))}video::-webkit-media-controls{translate:calc(var(--x) * -1px),calc(var(--y) * -1px)!important;scale:calc(100 / var(--z))!important;transform-origin:var(--h) var(--v)!important}::cue{background-color:#0000!important;background-repeat:no-repeat!important;font-size:calc(16px / (var(--z) * .01))!important;font-family:bahnschrift!important;white-space:pre!important;tab-size:400px}`;
-  
+  style.textContent = `::-webkit-scrollbar,video:not([controls]):fullscreen::-webkit-media-controls{display:none!important}video{--x:0;--y:0;--z:100;--h:center;--v:center;--b:100;--c:100;--s:100;--g:0;width:100%;translate:calc(var(--x) * 1px) calc(var(--y) * 1px)!important;scale:calc(var(--z) * .01)!important;transform-origin:var(--h) var(--v)!important;filter:brightness(calc(var(--b) * .01)) contrast(calc(var(--c) * .01)) saturate(calc(var(--s) * .01)) grayscale(var(--g))}video::-webkit-media-controls{translate:calc(var(--x) * -1px),calc(var(--y) * -1px)!important;scale:calc(100 / var(--z))!important;transform-origin:var(--h) var(--v)!important}::cue{background-color:#0000!important;background-repeat:no-repeat!important;font-size:calc(16px / (var(--z) * .01))!important;font-family:bahnschrift!important;white-space:pre!important;tab-size:400px}`;
   let video;
   let videoStyle;
   let controls;
@@ -54,6 +53,7 @@ L: {
   let brightness = 100;
   let contrast = 100;
   let saturate = 100;
+  let grayscale = 0;
   let cue;
   let removeCueTimer;
   let delayHoldTimer;
@@ -154,8 +154,9 @@ L: {
         cue.position = 50 - translateX / screenW * 100,
         textTrack.addCue(cue),
         clearTimeout(removeCueTimer),
-        removeCueTimer = setTimeout(() => cue &&= (textTrack.removeCue(cue), 0), 12500)
+        removeCueTimer = setTimeout(() => cue &&= (textTrack.removeCue(cue), 0), 800)
       ) :
+      keyCode === 71 ? videoStyle.setProperty("--g", grayscale ^= 1) :
       keyCode === 82 ? (
         videoStyle.removeProperty("--x"),
         videoStyle.removeProperty("--y"),
@@ -164,17 +165,19 @@ L: {
         videoStyle.removeProperty("--b"),
         videoStyle.removeProperty("--c"),
         videoStyle.removeProperty("--s"),
+        videoStyle.removeProperty("--g"),
         cue &&= (textTrack.removeCue(cue), 0),
         scale =
         brightness =
         contrast =
         saturate = 100,
         translateX =
-        translateY = 0,
+        translateY =
+        grayscale = 0,
         1
       ) :
       keyCode === 82 ? !onFullscreenChange(1) :
-      keyCode === 46 && controls && (video.removeAttribute("controls"))
+      keyCode === 46 && controls && (video.controls ^= 1);
     return t && e.stopImmediatePropagation(e.preventDefault());
   }
   let onFullscreenChange = e =>
@@ -191,6 +194,7 @@ L: {
           videoStyle.removeProperty("--b"),
           videoStyle.removeProperty("--c"),
           videoStyle.removeProperty("--s"),
+          videoStyle.removeProperty("--g"),
           style.remove(),
           controls && (video.controls = 1),
           cue &&= (textTrack.removeCue(cue), 0),
@@ -201,7 +205,8 @@ L: {
           video =
           textTrack =
           translateX =
-          translateY = 0,
+          translateY =
+          grayscale = 0,
           delete vidcon.vidcon,
           removeEventListener
         )
